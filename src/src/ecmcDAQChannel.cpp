@@ -3,7 +3,7 @@
 * ecmc is distributed subject to a Software License Agreement found
 * in file LICENSE that is included with this distribution. 
 *
-*  ecmcScope.cpp
+*  ecmcDAQChannel.cpp
 *
 *  Created on: Sept 22, 2020
 *      Author: anderssandstrom
@@ -14,7 +14,7 @@
 // Needed to get headers in ecmc right...
 #define ECMC_IS_PLUGIN
 
-#define ECMC_PLUGIN_ASYN_PREFIX                "plugin.scope"
+#define ECMC_PLUGIN_ASYN_PREFIX                "plugin.daq"
 #define ECMC_PLUGIN_ASYN_ENABLE                "enable"
 #define ECMC_PLUGIN_ASYN_RESULTDATA            "resultdata"
 #define ECMC_PLUGIN_ASYN_SCOPE_SOURCE          "source"
@@ -33,7 +33,7 @@ if(cfgDbgMode_) {             \
 #define ECMC_MAX_32BIT 0xFFFFFFFF
 
 #include <sstream>
-#include "ecmcScope.h"
+#include "ecmcDAQChannel.h"
 #include "ecmcPluginClient.h"
 #include <limits>
 
@@ -43,9 +43,9 @@ if(cfgDbgMode_) {             \
  *    - invalid_argument
  *    - runtime_error
 */
-ecmcScope::ecmcScope(int   scopeIndex,       // index of this object (if several is created)
+ecmcDAQChannel::ecmcDAQChannel(int   scopeIndex,       // index of this object (if several is created)
                      char* configStr){
-  SCOPE_DBG_PRINT("ecmcScope::ecmcScope()");
+  SCOPE_DBG_PRINT("ecmcDAQChannel::ecmcDAQChannel()");
   cfgDataSourceStr_         = NULL;
   cfgDataNexttimeStr_       = NULL;
   cfgTriggStr_              = NULL;
@@ -105,7 +105,7 @@ ecmcScope::ecmcScope(int   scopeIndex,       // index of this object (if several
   resultDataBufferBytes_    = 0;
 }
 
-ecmcScope::~ecmcScope() {
+ecmcDAQChannel::~ecmcDAQChannel() {
   
   if(resultDataBuffer_) {
     delete[] resultDataBuffer_;
@@ -127,8 +127,8 @@ ecmcScope::~ecmcScope() {
 
 }
 
-void ecmcScope::parseConfigStr(char *configStr) {
-  SCOPE_DBG_PRINT("ecmcScope::parseConfigStr()");
+void ecmcDAQChannel::parseConfigStr(char *configStr) {
+  SCOPE_DBG_PRINT("ecmcDAQChannel::parseConfigStr()");
   // check config parameters
   if (configStr && configStr[0]) {    
     char *pOptions = strdup(configStr);
@@ -210,8 +210,8 @@ void ecmcScope::parseConfigStr(char *configStr) {
   }
 }
 
-void ecmcScope::connectToDataSources() {
-  SCOPE_DBG_PRINT("ecmcScope::connectToDataSources()");
+void ecmcDAQChannel::connectToDataSources() {
+  SCOPE_DBG_PRINT("ecmcDAQChannel::connectToDataSources()");
   /* Check if already linked (one call to connectToDataSources (enterRT) per loaded Scope lib (Scope object))
       But link should only happen once!!*/
   if( dataSourceLinked_ ) {
@@ -284,9 +284,9 @@ void ecmcScope::connectToDataSources() {
   scopeState_         = ECMC_SCOPE_STATE_WAIT_TRIGG;
 }
 
-bool ecmcScope::sourceDataTypeSupported(ecmcEcDataType dt) {
+bool ecmcDAQChannel::sourceDataTypeSupported(ecmcEcDataType dt) {
   
-  SCOPE_DBG_PRINT("ecmcScope::sourceDataTypeSupported()");
+  SCOPE_DBG_PRINT("ecmcDAQChannel::sourceDataTypeSupported()");
 
   switch(dt) {
     case ECMC_EC_NONE:      
@@ -316,7 +316,7 @@ bool ecmcScope::sourceDataTypeSupported(ecmcEcDataType dt) {
  * If the trigger is newer than "NEXT_TIME" then the dc clocks must be out of sync (see readme)
  * The analog samples from the prev cycles is always buffered to be able to also handle older timestamps (up to 2*NELM back in time) 
 */
-void ecmcScope::execute() {
+void ecmcDAQChannel::execute() {
 
   size_t bytesToCp = 0;
 
@@ -511,7 +511,7 @@ void ecmcScope::execute() {
  * sourceDataNexttimeItemInfo_ is always considered to happen in the future (after trigg)
  * If 32 bit registers then it can max be 2^32 ns between trigg and nexttime (approx 4s).
 */
-int64_t ecmcScope::timeDiff() {  
+int64_t ecmcDAQChannel::timeDiff() {  
   // retrun time from trigg to next
   int64_t retVal = 0;
   if(sourceTriggItemInfo_->dataBitCount < 64 || sourceDataNexttimeItemInfo_->dataBitCount < 64) {
@@ -544,7 +544,7 @@ int64_t ecmcScope::timeDiff() {
   return retVal;
 }
 
-void ecmcScope::printEcDataArray(uint8_t*       data, 
+void ecmcDAQChannel::printEcDataArray(uint8_t*       data, 
                                  size_t         size,
                                  ecmcEcDataType dt,
                                  int objId) {
@@ -599,56 +599,56 @@ void ecmcScope::printEcDataArray(uint8_t*       data,
   printf("\n");
 }
 
-uint8_t   ecmcScope::getUint8(uint8_t* data) {
+uint8_t   ecmcDAQChannel::getUint8(uint8_t* data) {
   return *data;
 }
 
-int8_t    ecmcScope::getInt8(uint8_t* data) {
+int8_t    ecmcDAQChannel::getInt8(uint8_t* data) {
   int8_t* p=(int8_t*)data;
   return *p;
 }
 
-uint16_t  ecmcScope::getUint16(uint8_t* data) {
+uint16_t  ecmcDAQChannel::getUint16(uint8_t* data) {
   uint16_t* p=(uint16_t*)data;
   return *p;
 }
 
-int16_t   ecmcScope::getInt16(uint8_t* data) {
+int16_t   ecmcDAQChannel::getInt16(uint8_t* data) {
   int16_t* p=(int16_t*)data;
   return *p;
 }
 
-uint32_t  ecmcScope::getUint32(uint8_t* data) {
+uint32_t  ecmcDAQChannel::getUint32(uint8_t* data) {
   uint32_t* p=(uint32_t*)data;
   return *p;
 }
 
-int32_t   ecmcScope::getInt32(uint8_t* data) {
+int32_t   ecmcDAQChannel::getInt32(uint8_t* data) {
   int32_t* p=(int32_t*)data;
   return *p;
 }
 
-uint64_t  ecmcScope::getUint64(uint8_t* data) {
+uint64_t  ecmcDAQChannel::getUint64(uint8_t* data) {
   uint64_t* p=(uint64_t*)data;
   return *p;
 }
 
-int64_t   ecmcScope::getInt64(uint8_t* data) {
+int64_t   ecmcDAQChannel::getInt64(uint8_t* data) {
   int64_t* p=(int64_t*)data;
   return *p;
 }
 
-float     ecmcScope::getFloat32(uint8_t* data) {
+float     ecmcDAQChannel::getFloat32(uint8_t* data) {
   float* p=(float*)data;
   return *p;
 }
 
-double    ecmcScope::getFloat64(uint8_t* data) {
+double    ecmcDAQChannel::getFloat64(uint8_t* data) {
   double* p=(double*)data;
   return *p;
 }
 
-size_t ecmcScope::getEcDataTypeByteSize(ecmcEcDataType dt){
+size_t ecmcDAQChannel::getEcDataTypeByteSize(ecmcEcDataType dt){
   switch(dt) {
   case ECMC_EC_NONE:
     return 0;
@@ -718,7 +718,7 @@ size_t ecmcScope::getEcDataTypeByteSize(ecmcEcDataType dt){
   return 0;
 }
 
-void ecmcScope::initAsyn() {
+void ecmcDAQChannel::initAsyn() {
 
    ecmcAsynPortDriver *ecmcAsynPort = (ecmcAsynPortDriver *)getEcmcAsynPortDriver();
    if(!ecmcAsynPort) {
@@ -903,7 +903,7 @@ void ecmcScope::initAsyn() {
 
 }
 
-asynParamType ecmcScope::getResultAsynDTFromEcDT(ecmcEcDataType ecDT) {
+asynParamType ecmcDAQChannel::getResultAsynDTFromEcDT(ecmcEcDataType ecDT) {
   
 /*typedef enum {
     asynParamNotDefined,
@@ -973,13 +973,13 @@ asynParamType ecmcScope::getResultAsynDTFromEcDT(ecmcEcDataType ecDT) {
 }
 
 // Avoid issues with std:to_string()
-std::string ecmcScope::to_string(int value) {
+std::string ecmcDAQChannel::to_string(int value) {
   std::ostringstream os;
   os << value;
   return os.str();
 }
 
-void ecmcScope::setEnable(int enable) {
+void ecmcDAQChannel::setEnable(int enable) {
   if(enable) {
     SCOPE_DBG_PRINT("INFO: Scope enabled.\n");
   }
@@ -991,11 +991,11 @@ void ecmcScope::setEnable(int enable) {
   enbaleParam_->refreshParam(1);
 }
   
-void ecmcScope::triggScope() {
+void ecmcDAQChannel::triggScope() {
   triggOnce_ = 1;
 }
 
-void ecmcScope::setWaitForNextTrigg() {
+void ecmcDAQChannel::setWaitForNextTrigg() {
   oldTriggTime_ = triggTime_; 
 }
 

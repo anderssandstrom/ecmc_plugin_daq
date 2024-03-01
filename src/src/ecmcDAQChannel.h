@@ -3,7 +3,7 @@
 * ecmc is distributed subject to a Software License Agreement found
 * in file LICENSE that is included with this distribution. 
 *
-*  ecmcScope.h
+*  ecmcDAQChannel.h
 *
 *  Created on: Mar 22, 2020
 *      Author: anderssandstrom
@@ -15,18 +15,11 @@
 #include <stdexcept>
 #include "ecmcDataItem.h"
 #include "ecmcAsynPortDriver.h"
-#include "ecmcScopeDefs.h"
+#include "ecmcDAQDefs.h"
 #include "inttypes.h"
 #include <string>
 
-typedef enum {
-    ECMC_SCOPE_STATE_INVALID,     /**Invalid. */
-    ECMC_SCOPE_STATE_WAIT_TRIGG,  /**Waiting for trigger. */
-    ECMC_SCOPE_STATE_WAIT_NEXT,   /**Waiting analog. (trigger newer than next ai time)*/
-    ECMC_SCOPE_STATE_COLLECT,     /**Filling buffer (waiting for data). */    
-} ecmcScopeState;
-
-class ecmcScope {
+class ecmcDAQChannel {
  public:
 
   /** ecmc Scope class
@@ -36,19 +29,11 @@ class ecmcScope {
    *    - runtime_error
    *    - out_of_range
   */
-  ecmcScope(int         scopeIndex,    // index of this object  
-            char*       configStr);
-  ~ecmcScope();  
+  ecmcDAQChannel(int index, char* name);
+  ~ecmcDAQChannel();  
 
-  // Add data to buffer (called from "external" callback)
-  // void                  dataUpdatedCallback(uint8_t* data, 
-  //                                           size_t size,
-  //                                           ecmcEcDataType dt);
-  // Call just before realtime because then all data sources should be available
   void                  connectToDataSources();
   void                  setEnable(int enable);
-  //void                  clearBuffers();
-  void                  triggScope();
   void                  execute();
 
  private:
@@ -59,6 +44,7 @@ class ecmcScope {
   int64_t               timeDiff();
   asynParamType         getResultAsynDTFromEcDT(ecmcEcDataType ecDT);
   void                  setWaitForNextTrigg();
+
 
 
   uint8_t*              resultDataBuffer_;
@@ -81,7 +67,7 @@ class ecmcScope {
   uint64_t              oldTriggTime_;
   uint64_t              sourceNexttime_;
   int64_t               sourceSampleRateNS_; // nanoseconds
-  ecmcScopeState        scopeState_;
+  ecmcDAQChannelState        scopeState_;
   uint64_t              ecmcSmapleTimeNS_;
   int64_t               sourceElementsPerSample_;
   size_t                elementsInResultBuffer_;
