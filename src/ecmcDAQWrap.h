@@ -19,16 +19,6 @@ extern "C" {
 
 int executeDAQs();
 
-/** \brief Link data to _all_ scope objects
- *
- *  This tells the DAQ lib to connect to ecmc to find it's data source.\n
- *  This function should be called just before entering realtime since then all\n
- *  data sources in ecmc will be definded (plc sources are compiled just before runtime\n
- *  so are only fist accesible now).\n
- *  \return 0 if success or otherwise an error code.\n
- */
-int  linkDataToDAQs();
-
 /** \brief Deletes all created scope objects\n
  *
  * Should be called when destructs.\n
@@ -36,7 +26,8 @@ int  linkDataToDAQs();
 
 void deleteAllDAQs();
 
-
+// validate DAQs
+int validateDAQs();
 
 # ifdef __cplusplus
 }

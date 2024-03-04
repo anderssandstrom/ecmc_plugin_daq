@@ -31,6 +31,7 @@ class ecmcDAQDataArray : public asynPortDriver {
   void     addDataItemToChannel(const char* name, int format);
   void     setEnable(int enable);
   size_t   getArraySize();
+  int      validate();
 
 private:
   void     buildArrayHeader();
