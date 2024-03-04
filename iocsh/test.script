@@ -74,7 +74,7 @@ ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ec0.s13.p
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcLoadDaqArrayRecords.cmd "NAME=Testing1"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcFinalizeDaqArray.cmd    "NAME=Testing1"
 
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqArray.cmd,        "NAME=Testing2"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqChannel.cmd,      "TYPE=1234"
@@ -90,7 +90,7 @@ ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ec0.s13.p
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
 ${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcAddDaqDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcLoadDaqArrayRecords.cmd "NAME=Testing2"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcFinalizeDaqArray.cmd    "NAME=Testing2"
 
 ##############################################################################
 ## Configure diagnostics:

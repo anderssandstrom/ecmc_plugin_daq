@@ -1,8 +1,8 @@
 
 #==============================================================================
-# ecmcLoadDaqArrayRecords.cmd
+# ecmcFinalizeDaqArray.cmd
 #-------------- Information:
-#- Description: ecmc_plugin_daq ecmcLoadDaqArrayRecords.cmd
+#- Description: ecmc_plugin_daq ecmcFinalizeDaqArray.cmd
 #-              Load database for a DAQ-Array
 #-
 #- by Anders Sandström, Paul Scherrer Institute, 2024
