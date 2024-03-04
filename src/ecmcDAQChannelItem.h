@@ -225,7 +225,7 @@ class ecmcDAQChannelItem {
        ;
        break;
     }
-    printf("DATA %s = %lf\n",cstrName_, data);
+    //printf("DATA %s = %lf\n",cstrName_, data);
     return data;
   }
 
