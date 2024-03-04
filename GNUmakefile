@@ -21,7 +21,8 @@ ecmc_VERSION = 9.1.0
 BASE_DIR = .
 SRC_DIR = $(BASE_DIR)/src
 DB_DIR =  $(BASE_DIR)/Db
-
+SCRIPTS_DIR = $(BASE_DIR)/scripts
+DB_DIR =  $(BASE_DIR)/Db
 SOURCES += $(SRC_DIR)/ecmcDAQDataArray.cpp
 SOURCES += $(SRC_DIR)/ecmcDAQDataChannel.cpp
 SOURCES += $(SRC_DIR)/ecmcDAQWrap.cpp
@@ -29,3 +30,8 @@ SOURCES += $(SRC_DIR)/ecmcPluginDAQ.c
 DBDS += $(SRC_DIR)/ecmcDAQPlg.dbd
 TEMPLATES += $(wildcard $(DB_DIR)/*.template)
 SCRIPTS += ./startup.cmd
+SCRIPTS += $(SCRIPTS_DIR)/ecmcAddDaqArray.cmd
+SCRIPTS += $(SCRIPTS_DIR)ecmcAddDaqChannel.cmd
+SCRIPTS += $(SCRIPTS_DIR)ecmcAddDaqDataItem.cmd
+SCRIPTS += $(SCRIPTS_DIR)ecmcLoadDaqArrayRecords.cmd
+

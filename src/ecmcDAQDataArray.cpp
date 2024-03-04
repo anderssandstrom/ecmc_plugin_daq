@@ -201,3 +201,8 @@ void ecmcDAQDataArray::initAsyn() {
   callParamCallbacks();
   return;
 }
+
+size_t ecmcDAQDataArray::getArraySize() {
+  return totalElementCount_;
+}
+

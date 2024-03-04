@@ -30,6 +30,7 @@ class ecmcDAQDataArray : public asynPortDriver {
   // Always add to last added channel
   void     addDataItemToChannel(const char* name, int format);
   void     setEnable(int enable);
+  size_t   getArraySize();
 
 private:
   void     buildArrayHeader();
