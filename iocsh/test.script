@@ -48,8 +48,8 @@ require ecmc_plugin_daq sandst_a "PLUGIN_ID=0"
 ecmcAddDAQArray("test",PLUGIN.DAQ.test)
 ecmcAddDAQChannel(123)
 ecmcAddDAQItem(ec0.s13.positionActual01,0)
-ecmcAddDAQItem(ax1.enc.posact,0)
-
+ecmcAddDAQItem(ax1.actpos,0)
+ecmcGrepParam *ax1*
 
 ##############################################################################
 ## Configure diagnostics:
