@@ -27,3 +27,4 @@ SOURCES += $(SRC_DIR)/ecmcDAQDataChannel.cpp
 SOURCES += $(SRC_DIR)/ecmcDAQWrap.cpp
 
 TEMPLATES += $(wildcard $(DB_DIR)/*.template)
+SCRIPTS += ./startup.cmd
