@@ -43,7 +43,7 @@ ${SCRIPTEXEC} ${ECMC_CONFIG_ROOT}loadYamlAxis.cmd, "FILE=./cfg/axis.yaml,LIMIT=1
 ##############################################################################
 ## Load daq plugin
 #
-require ecmc_plugin_daq "PLUGIN_ID=0"
+require ecmc_plugin_daq sandst_a "PLUGIN_ID=0"
 
 ecmcAddDAQArray("test",PLUGIN.DAQ.test)
 ecmcAddDAQChannel(123)
