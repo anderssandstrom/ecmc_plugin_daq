@@ -16,28 +16,38 @@
 #include <vector>
 #include <string>
 #include "ecmcDAQDataChannel.h"
+#include "ecmcAsynPortDriver.h"
 
-/* Class to fromat an array of ecmcDAQDataChannels with headers and push over asyn to epics */
-class ecmcDAQDataArray {
+/* Class to format an array of ecmcDAQDataChannels with headers and push over asyn to epics */
+class ecmcDAQDataArray : public asynPortDriver {
+
  public:
-  ecmcDAQDataArray(size_t nelm);
+  ecmcDAQDataArray(const char* name, const char* portName);
   ~ecmcDAQDataArray();
   void     connectToDataSources();
   void     execute();
   void     addChannel(int type);
   // Always add to last added channel
-  void     addDataItemToChannel(char* name, int format);
+  void     addDataItemToChannel(const char* name, int format);
+  void     setEnable(int enable);
 
 private:
+  void     buildArrayHeader();
+  void     initAsyn();
+  void     updateAsyn();
+  std::string name_;  
   double  *buffer_;
   std::vector<ecmcDAQDataChannel*>  dataChannels_;
-  size_t channelCounter_;
-  size_t dataElementCount_;
-  size_t totalElementCount_;
-  size_t firstDataElementIndex_;
+  size_t  channelCounter_;
+  size_t  dataElementCount_;
+  size_t  totalElementCount_;
+  size_t  firstDataElementIndex_;
+  bool    dataSourcesLinked_;
+  // Asyn
+  int     asynEnableId_;       // Enable/disable
+  int     asynRawDataId_;      // Raw data buffer
+  int     enablePlugin_;       // Enable
+
 };
 
 #endif  /* ECMC_DAQ_DATA_ARRAY_H_ */
-
-
-  

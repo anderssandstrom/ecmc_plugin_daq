@@ -13,4 +13,6 @@ core.*
 *_old/
 *PVs.list
 *-loc/*.Makefile
-ecmc_plugin_scope/*.Makefile
+ecmc_plugin_motion/*.Makefile
+*__*
+O*

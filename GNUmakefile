@@ -30,16 +30,15 @@ ecmc_VERSION = 9.1.0
 #USR_LDFLAGS += -Wl,-rpath=${EC_MASTER_LIB}
 #USR_LDFLAGS +=         -L ${EC_MASTER_LIB}
 #
-#BASE_DIR = .
-#SRC_DIR = $(BASE_DIR)/src
+BASE_DIR = .
+SRC_DIR = $(BASE_DIR)/src
 #DB_DIR =  $(BASE_DIR)/Db
 #
-#SOURCES += $(SRC_DIR)/ecmcPluginSafety.c
-#SOURCES += $(SRC_DIR)/ecmcSafetyPlgWrap.cpp
-#SOURCES += $(SRC_DIR)/ecmcSS1SafetyGroup.cpp
-#
-##SOURCES += $(foreach d,${SRC_DIR}, $(wildcard $d/*.c) $(wildcard $d/*.cpp))
-#HEADERS += $(foreach d,${SRC_DIR}, $(wildcard $d/*.h))
+
+SOURCES += $(SRC_DIR)/ecmcDAQDataArray.cpp
+SOURCES += $(SRC_DIR)/ecmcDAQDataChannel.cpp
+SOURCES += $(SRC_DIR)/ecmcDAQWrap.cpp
+
 #DBDS += $(foreach d,${SRC_DIR}, $(wildcard $d/*.dbd))
 #SCRIPTS += $(BASE_DIR)/startup.cmd
 #SCRIPTS += $(BASE_DIR)/scripts/addSS1Group.cmd
