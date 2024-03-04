@@ -1,0 +1,21 @@
+
+record(waveform,"$(P)DAQ-${Name}-Data-Act"){
+  info(asyn:FIFO, "1000")
+  field(DESC,     "Data")
+  field(PINI,     "1")
+  field(DTYP,     "${RESULT_DTYP}")
+  field(INP,      "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))T_SMP_MS=$(T_SMP_MS=-1)/TYPE=asynFloat64ArrayIn/plugin.daq.${Name}.data?")
+  field(FTVL,     "asynFloat64ArrayIn")
+  field(NELM,     "${NELM}")
+  field(SCAN,     "I/O Intr")
+  field(TSE,      "0")
+}
+
+record(bo,"$(P)DAQ-${Name}-Enable"){
+  field(DESC, "Enable")
+  field(DTYP, "asynInt32")
+  field(OUT,  "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/plugin.daq.${Name}.enable=")
+  field(ZNAM, "FALSE")
+  field(ONAM, "TRUE")
+  field(VAL,  "0")
+}

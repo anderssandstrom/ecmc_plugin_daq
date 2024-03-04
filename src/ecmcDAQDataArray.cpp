@@ -16,7 +16,7 @@
 
 #define ECMC_PLUGIN_ASYN_PREFIX      "plugin.daq"
 #define ECMC_PLUGIN_ASYN_ENABLE      "enable"
-#define ECMC_PLUGIN_ASYN_RAWDATA     "rawdata"
+#define ECMC_PLUGIN_ASYN_RAWDATA     "data"
 
 #include <sstream>
 #include "ecmcDAQDataArray.h"
