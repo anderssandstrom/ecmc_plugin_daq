@@ -25,6 +25,7 @@ DB_DIR =  $(BASE_DIR)/Db
 SOURCES += $(SRC_DIR)/ecmcDAQDataArray.cpp
 SOURCES += $(SRC_DIR)/ecmcDAQDataChannel.cpp
 SOURCES += $(SRC_DIR)/ecmcDAQWrap.cpp
+SOURCES += $(SRC_DIR)/ecmcPluginDAQ.c
 
 TEMPLATES += $(wildcard $(DB_DIR)/*.template)
 SCRIPTS += ./startup.cmd
