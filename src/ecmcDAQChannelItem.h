@@ -99,37 +99,25 @@ class ecmcDAQChannelItem {
     }
   }
 
-
-  /*struct ecmcDataItemInfo {
-  char          *name;
-  uint8_t       *data;
-  size_t         dataSize;
-  size_t         dataElementSize;
-  size_t         dataBitCount;
-  ecmcEcDataType dataType;
-  ecmcDataDir    dataDirection;
-  double         dataUpdateRateMs;
-  int            dataPointerValid;
-  };*/
+  void resetIndex(int reset) {
+    if(reset) {
+      dataIndexToReturn_ = 0;
+    }
+  }
 
   /* Return data: 
-  *  if "first" is set to true the first data point will be returned.
-  *  if "first" is set to false the the next data point will be returned.
   *  looping with false will return new data for each call untill theres no more data
   *  before call, check if data is available with notEmpty()
   */
-  double getData(int first) {
+  double getData() {
     double data = 0;
     uint64_t time = 0;
-    if(first) {
-      dataIndexToReturn_ = 0;
-    }
   
     if(dataIndexToReturn_ >= dataElementCount_) {
-      printf("ERROR: Try to read outside data buffer for data item %s\n", name_.c_str());
+      printf("ecmcDAQChannelItem::ERROR: Try to read outside data buffer for data item %s (elements %zu)\n", name_.c_str(),dataElementCount_);
       return -1;
     }
-    printf("DATATYPE = %d\n",(int) dataType_);
+
     switch (dataType_) {
     case ECMC_EC_B1:
       uint8Ptr_ = (uint8_t *)&dataItemInfo_->data[dataIndexToReturn_ * bytesPerElement_];
@@ -218,7 +206,6 @@ class ecmcDAQChannelItem {
     return formatData(data,time);
   }
   
-
   double formatData(double data, uint64_t time){
      // Time format only works for integer values, otherwise a 0 will be returned
      switch(format_) {
@@ -238,7 +225,7 @@ class ecmcDAQChannelItem {
        ;
        break;
     }
-    printf("DATA = %lf\n",data);
+    printf("DATA %s = %lf\n",cstrName_, data);
     return data;
   }
 
