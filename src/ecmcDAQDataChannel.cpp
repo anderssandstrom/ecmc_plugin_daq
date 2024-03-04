@@ -48,7 +48,7 @@ void ecmcDAQDataChannel::connectToDataSources() {
     (*pDataItem)->connectToSource();
     dataElementCount_ = dataElementCount_ + (*pDataItem)->getDataElementCount();
   }
-
+  printf("ecmcDAQDataChannel::connectToDataSources()::dataElementCount_=%d\n",dataElementCount_);
   dataSourcesLinked_ = 1;
 }
 
@@ -67,7 +67,7 @@ double ecmcDAQDataChannel::getData(int first){
     first = false;
   }
 
-  if(dataItems_[currItemIndex_]->empty() && currItemIndex_+1<itemCounter_) {
+  if(dataItems_[currItemIndex_]->empty() && currItemIndex_+1 < itemCounter_) {
     // get first index of next dataItem
     first = true;
     currItemIndex_++;
@@ -84,5 +84,6 @@ double ecmcDAQDataChannel::getData(int first){
 }
 
 bool  ecmcDAQDataChannel::empty(){
+  return 1;
   return dataElementCount_>=returnedDataCounter_;
 }
