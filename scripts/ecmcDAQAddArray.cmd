@@ -1,9 +1,9 @@
 
 #==============================================================================
-# ecmcAddDaqChannel.cmd
+# ecmcDAQAddArray.cmd
 #-------------- Information:
-#- Description: ecmc_plugin_daq ecmcAddDaqChannel.cmd
-#-              Add a DAQ-channel to the last added DAQ-array object
+#- Description: ecmc_plugin_daq ecmcDAQAddArray.cmd
+#-              Add a DAQ-Array object
 #-
 #- by Anders Sandström, Paul Scherrer Institute, 2024
 #- email: anders.sandstroem@psi.ch
@@ -11,9 +11,9 @@
 #-###############################################################################
 #-
 #- Arguments
-#- TYPE : Type (number of data type)
+#- NAME : Name of DAQ array object
 #-
 #################################################################################
 
-ecmcAddDAQChannel(${TYPE})
-
+#-               Name  , Asyn port name
+ecmcDAQAddArray(${NAME},ECMC.PLUGIN.DAQ.${NAME})

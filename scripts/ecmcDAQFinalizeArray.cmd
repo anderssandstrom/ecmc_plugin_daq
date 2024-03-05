@@ -1,8 +1,8 @@
 
 #==============================================================================
-# ecmcFinalizeDaqArray.cmd
+# ecmcDAQFinalizeArray.cmd
 #-------------- Information:
-#- Description: ecmc_plugin_daq ecmcFinalizeDaqArray.cmd
+#- Description: ecmc_plugin_daq ecmcDAQFinalizeArray.cmd
 #-              Load database for a DAQ-Array
 #-
 #- by Anders Sandström, Paul Scherrer Institute, 2024
@@ -16,6 +16,8 @@
 #################################################################################
 
 #- Connect to sources in order to know NELM.. Data sources must be known before added with the scripts..
+help
+
 ecmcDAQConnectToDataSource()
 
 #- Read NELM
@@ -26,4 +28,3 @@ ecmcEndIf()
 
 dbLoadTemplate(ecmcPluginDAQ.template,"P=${ECMC_PREFIX},Name=${NAME},NELM=${DAQ_NELM},PORT=ECMC.PLUGIN.DAQ.${NAME}")
 epicsEnvUnset(DAQ_NELM)
-

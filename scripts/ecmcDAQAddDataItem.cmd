@@ -1,8 +1,8 @@
 
 #==============================================================================
-# ecmcAddDaqDataItem.cmd
+# ecmcDAQAddDataItem.cmd
 #-------------- Information:
-#- Description: ecmc_plugin_daq ecmcAddDaqDataItem.cmd
+#- Description: ecmc_plugin_daq ecmcDAQAddDataItem.cmd
 #-              Add a DAQ-dataitem to the last added DAQ-channel object
 #-
 #- by Anders Sandström, Paul Scherrer Institute, 2024
@@ -22,5 +22,4 @@
 #-
 #################################################################################
 
-ecmcAddDAQItem(${PARAM},${FORMAT=0})
-
+ecmcDAQAddItem(${PARAM},${FORMAT=0})

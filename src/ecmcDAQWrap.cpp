@@ -213,8 +213,7 @@ static const iocshArg initArg1_0 =
 static const iocshArg *const initArgs_0[]  = { &initArg0_0,
                                                &initArg1_0};
 
-
-static const iocshFuncDef    initFuncDef_0 = { "ecmcAddDAQArray", 2, initArgs_0};
+static const iocshFuncDef    initFuncDef_0 = { "ecmcDAQAddArray", 2, initArgs_0};
 static void initCallFunc_0(const iocshArgBuf *args) {
   ecmcAddDAQArray(args[0].sval, args[1].sval);
 }
@@ -249,7 +248,7 @@ static const iocshArg initArg0_1 =
 
 static const iocshArg *const initArgs_1[]  = { &initArg0_1};
 
-static const iocshFuncDef    initFuncDef_1 = { "ecmcAddDAQChannel", 1, initArgs_1};
+static const iocshFuncDef    initFuncDef_1 = { "ecmcDAQAddChannel", 1, initArgs_1};
 static void initCallFunc_1(const iocshArgBuf *args) {
   ecmcAddDAQChannel(args[0].ival);
 }
@@ -297,7 +296,7 @@ static const iocshArg initArg1_2 =
 static const iocshArg *const initArgs_2[]  = { &initArg0_2,
                                                &initArg1_2};
 
-static const iocshFuncDef    initFuncDef_2 = { "ecmcAddDAQItem", 2, initArgs_2};
+static const iocshFuncDef    initFuncDef_2 = { "ecmcDAQAddItem", 2, initArgs_2};
 static void initCallFunc_2(const iocshArgBuf *args) {
   ecmcAddDAQItem(args[0].sval,args[1].ival);
 }
@@ -394,7 +393,7 @@ void ecmcDAQPlgRegister(void) {
   iocshRegister(&initFuncDef_1,  initCallFunc_1);
   iocshRegister(&initFuncDef_2,  initCallFunc_2);
   iocshRegister(&initFuncDef_3,  initCallFunc_3);
-  iocshRegister(&initFuncDef_3,  initCallFunc_4);
+  iocshRegister(&initFuncDef_4,  initCallFunc_4);
 }
 
 epicsExportRegistrar(ecmcDAQPlgRegister);
