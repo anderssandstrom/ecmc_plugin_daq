@@ -20,6 +20,6 @@
 #-                                         The calculated time then would correspond to the first data in the array recived.\n");
 #-         3 = time_ns_minus_period      : Time: Raw value minus one period.\n");
 #-
-#################################################################################
+#-################################################################################
 
 ecmcDAQAddItem(${PARAM},${FORMAT=0})

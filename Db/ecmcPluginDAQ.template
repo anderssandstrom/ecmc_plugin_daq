@@ -4,7 +4,7 @@ record(waveform,"$(P)DAQ-${Name}-Data-Act"){
   field(DESC,     "Data")
   field(PINI,     "1")
   field(DTYP,     "asynFloat64ArrayIn")
-  field(INP,      "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))T_SMP_MS=$(T_SMP_MS=-1)/TYPE=asynFloat64ArrayIn/plugin.daq.${Name}.data?")
+  field(INP,      "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))plugin.daq.${Name}.data")
   field(FTVL,     "DOUBLE")
   field(NELM,     "${NELM}")
   field(SCAN,     "I/O Intr")
@@ -14,7 +14,7 @@ record(waveform,"$(P)DAQ-${Name}-Data-Act"){
 record(bo,"$(P)DAQ-${Name}-Enable"){
   field(DESC, "Enable")
   field(DTYP, "asynInt32")
-  field(OUT,  "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))T_SMP_MS=$(T_SMP_MS=1000)/TYPE=asynInt32/plugin.daq.${Name}.enable=")
+  field(OUT,  "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))plugin.daq.${Name}.enable")
   field(ZNAM, "FALSE")
   field(ONAM, "TRUE")
   field(VAL,  "0")

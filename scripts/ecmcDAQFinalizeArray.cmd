@@ -13,7 +13,7 @@
 #- Arguments
 #- NAME : Name of DAQ array
 #-
-#################################################################################
+#-################################################################################
 
 #- Connect to sources in order to know NELM.. Data sources must be known before added with the scripts..
 ecmcDAQConnectToDataSource()
