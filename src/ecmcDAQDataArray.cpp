@@ -162,6 +162,7 @@ void ecmcDAQDataArray::execute() {
     first = 1;
     for(size_t i = 0 ; i < (*pDataCh)->getDataElementCount(); i++) {
       buffer_[index]=(*pDataCh)->getData(first);
+      index++;
       first = 0;
     }
   }
