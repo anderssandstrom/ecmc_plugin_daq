@@ -222,3 +222,7 @@ size_t ecmcDAQDataArray::getArraySize() {
   return totalElementCount_;
 }
 
+std::string ecmcDAQDataArray::getName() {
+  return name_;
+}
+

@@ -31,7 +31,6 @@ DBDS += $(SRC_DIR)/ecmcDAQPlg.dbd
 TEMPLATES += $(wildcard $(DB_DIR)/*.template)
 SCRIPTS += ./startup.cmd
 SCRIPTS += $(SCRIPTS_DIR)/ecmcAddDaqArray.cmd
-SCRIPTS += $(SCRIPTS_DIR)ecmcAddDaqChannel.cmd
-SCRIPTS += $(SCRIPTS_DIR)ecmcAddDaqDataItem.cmd
-SCRIPTS += $(SCRIPTS_DIR)ecmcLoadDaqArrayRecords.cmd
-
+SCRIPTS += $(SCRIPTS_DIR)/ecmcAddDaqChannel.cmd
+SCRIPTS += $(SCRIPTS_DIR)/ecmcAddDaqDataItem.cmd
+SCRIPTS += $(SCRIPTS_DIR)/ecmcLoadDaqArrayRecords.cmd
