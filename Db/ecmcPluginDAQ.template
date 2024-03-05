@@ -1,5 +1,5 @@
 
-record(waveform,"$(P)DAQ-${Name}-Data-Act"){
+record(waveform,"$(P)DAQ-${Name}-DataAct"){
   info(asyn:FIFO, "1000")
   field(DESC,     "Data")
   field(PINI,     "1")
@@ -11,7 +11,7 @@ record(waveform,"$(P)DAQ-${Name}-Data-Act"){
   field(TSE,      "0")
 }
 
-record(bo,"$(P)DAQ-${Name}-Enable"){
+record(bo,"$(P)DAQ-${Name}-EnaCmd"){
   field(DESC, "Enable")
   field(DTYP, "asynInt32")
   field(OUT,  "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))plugin.daq.${Name}.enable")
