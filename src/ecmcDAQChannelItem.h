@@ -200,7 +200,7 @@ class ecmcDAQChannelItem {
 
     default:
       data = 0;
-      return ERROR_MEM_INVALID_DATA_TYPE;
+      return ERROR_DAQ_MEM_INVALID_DATA_TYPE;
       break;
     }
 

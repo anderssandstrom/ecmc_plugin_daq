@@ -23,7 +23,6 @@
 #include "ecmcPluginClient.h"
 
 
-
 ecmcDAQDataArray::ecmcDAQDataArray(const char* name, const char* portName)
                  : asynPortDriver(portName,
                    1, /* maxAddr */
@@ -49,6 +48,7 @@ ecmcDAQDataArray::ecmcDAQDataArray(const char* name, const char* portName)
   enablePlugin_          = -1;
   dataSourcesLinked_     = 0;
   name_ = name;
+  master_ = (ecmcEc*)getEcMaster();
   printf("Created an array with name = %s, asynPortName = %s\n",name, portName);
 
 }
@@ -156,6 +156,10 @@ void ecmcDAQDataArray::execute() {
   if(!enablePlugin_) {
     return;
   }
+
+  //convert to micro secs 32bit and double
+  buffer_[0] =(double)((master_->getTimeNs()/1000)& 0xFFFFFFFF);
+
   int first = 1;
   size_t index =  firstDataElementIndex_ ;
   for(std::vector<ecmcDAQDataChannel*>::iterator pDataCh = dataChannels_.begin(); pDataCh != dataChannels_.end(); ++pDataCh) {

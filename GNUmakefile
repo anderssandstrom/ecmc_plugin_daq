@@ -15,7 +15,7 @@ USR_CXXFLAGS += -std=c++17
 OPT_CXXFLAGS_YES = -O3
 
 # dependencies
-#ECmasterECMC_VERSION = v1.1.0
+ECmasterECMC_VERSION = v1.1.0
 ecmc_VERSION = 9.1.0
 
 BASE_DIR = .
