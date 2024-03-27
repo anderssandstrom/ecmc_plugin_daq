@@ -23,7 +23,7 @@ class ecmcDAQDataChannel {
   ecmcDAQDataChannel(int type);
   ~ecmcDAQDataChannel();
   void     connectToDataSources();
-  void     addDataItem(const char* name, int format);
+  void     addDataItem(const char* name, int format, int oldData);
   size_t   getDataElementCount();
   double   getData(int first);
   bool     empty();

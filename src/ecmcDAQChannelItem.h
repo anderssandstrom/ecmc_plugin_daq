@@ -35,16 +35,19 @@ enum class ecmcDAQDataFormat { raw = 0,
 *                                   Useful for oversampling slaves where normally the nextsync time is available.
 *                                   The calculated time then would correspond to the first data in the array recived.
 *     3=time_ns_minus_period      : Time: Raw value minus one period.
+* sendOneCycleOldData             : Send data from previous cycle (or for arrays elements are shifted one index). To be used by Edwin to trigger on timechange for incremntal timestamped cards..
 */
+
 
 class ecmcDAQChannelItem {
   public:
-  ecmcDAQChannelItem(const char* name, ecmcDAQDataFormat format) {
+  ecmcDAQChannelItem(const char* name, ecmcDAQDataFormat format, int sendOneCycleOldData) {
     dataItem_        = NULL;
     dataItemInfo_    = NULL;
     name_            = name;
     cstrName_        = strdup(name);
     format_          = format; // micro s in int32
+    sendOneCycleOldData_ = sendOneCycleOldData;  // Will only work for scalars (if arrays the elements are shifted once)
     sampleTimeCompensation_ = 0;
     dataIndexToReturn_ = 0;
     dataElementCount_  = 0;
@@ -60,6 +63,7 @@ class ecmcDAQChannelItem {
     float32Ptr_      = NULL;
     float64Ptr_      = NULL;
     dataType_        = ECMC_EC_NONE;
+    dataOld_         = 0;
     printf("ecmcDAQChannelItem: Created new item %s, format %d\n",name,(int)format);
   }
 
@@ -204,13 +208,21 @@ class ecmcDAQChannelItem {
       break;
     }
 
-    //if(dataIndexToReturn_>0) {
-    //  printf("%s[%zu] data = %lf\n",cstrName_,dataIndexToReturn_,data);
-    //}
-
     dataIndexToReturn_++;
-    
-    return formatData(data,time);
+
+    double freshData = formatData(data,time);
+    double dataToSend = 0;
+
+    if(sendOneCycleOldData_) {
+      dataToSend = dataOld_;
+    } else {
+      dataToSend = freshData;
+    }
+
+    // Store the fresh data here
+    dataOld_ = freshData;
+
+    return dataToSend;
   }
   
   double formatData(double data, uint64_t time){
@@ -274,6 +286,8 @@ class ecmcDAQChannelItem {
   uint64_t *uint64Ptr_;
   float *float32Ptr_;
   double *float64Ptr_;
+  int sendOneCycleOldData_;
+  double dataOld_;
 };
 #endif  /* ECMC_DAQ_CHANNEL_ITEM_H_ */
 

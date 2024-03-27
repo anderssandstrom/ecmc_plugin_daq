@@ -29,8 +29,8 @@ ecmcDAQDataChannel::ecmcDAQDataChannel(int type){
 ecmcDAQDataChannel::~ecmcDAQDataChannel() {
 }
 
-void  ecmcDAQDataChannel::addDataItem(const char* name, int format) {
-  dataItems_.push_back(new ecmcDAQChannelItem(name, (ecmcDAQDataFormat)format));
+void  ecmcDAQDataChannel::addDataItem(const char* name, int format,int oldData) {
+  dataItems_.push_back(new ecmcDAQChannelItem(name, (ecmcDAQDataFormat)format, oldData));
   itemCounter_++;
 }
 

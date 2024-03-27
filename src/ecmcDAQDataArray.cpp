@@ -62,9 +62,9 @@ void  ecmcDAQDataArray::addChannel(int type) {
   channelCounter_++;
 }
 
-void ecmcDAQDataArray::addDataItemToChannel(const char* name, int format) {
+void ecmcDAQDataArray::addDataItemToChannel(const char* name, int format, int oldData) {
   // Always add to last added channel
-  dataChannels_.back()->addDataItem(name, format);
+  dataChannels_.back()->addDataItem(name, format, oldData);
 }
 
 void ecmcDAQDataArray::connectToDataSources() {

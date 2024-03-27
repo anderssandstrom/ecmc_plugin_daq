@@ -91,9 +91,9 @@ int createDAQChannel(int type) {
   return 0;
 }
 
-int createDAQItem(const char* name, int type) {
+int createDAQItem(const char* name, int type, int oldData) {
   try {
-    arrays.back()->addDataItemToChannel(name,type);
+    arrays.back()->addDataItemToChannel(name,type,oldData);
   }
   catch(std::exception& e) {
     printf("Exception: %s. Plugin will unload.\n",e.what());
@@ -261,7 +261,7 @@ static void initCallFunc_1(const iocshArgBuf *args) {
 */
 void ecmcAddDAQItemHelp() {
   printf("\n");
-  printf("       Use ecmcAddDAQItem(<dataitem_name>, <format>)\n");
+  printf("       Use ecmcAddDAQItem(<dataitem_name>, <format>,<send_one_cycle_old_data>)\n");
   printf("          <dataitem_name> : Data item name ex: 'ec0.s11.analogInput01' .\n");
   printf("          <format>        : Optional format conversion of data:.\n");
   printf("                0 = raw                       : Take raw value (do not apply special format)\n");
@@ -270,17 +270,18 @@ void ecmcAddDAQItemHelp() {
   printf("                                                Useful for oversampling slaves where normally the nextsync time is available.\n");
   printf("                                                The calculated time then would correspond to the first data in the array recived.\n");
   printf("                3 = time_ns_minus_period      : Time: Raw value minus one period.\n");
+  printf("          <send_one_cycle_old_data> : Send data from the previous cycle (for scalars). If waveform the elemtes will be shifted one index");
   printf("\n");
 }
 
-int ecmcAddDAQItem(const char* name, int format) {
+int ecmcAddDAQItem(const char* name, int format, int oldData) {
   if(strcmp(name,"-h") == 0 || strcmp(name,"--help") == 0 ) {
     ecmcAddDAQItemHelp();
     return asynSuccess;
   }
 
   try {
-    return createDAQItem(name,format);
+    return createDAQItem(name,format, oldData);
   }
   catch(std::exception& e) {
     printf("Exception: %s. Create DAQ item failed.\n",e.what());
@@ -296,12 +297,16 @@ static const iocshArg initArg0_2 =
 static const iocshArg initArg1_2 =
 { "Type", iocshArgInt };
 
-static const iocshArg *const initArgs_2[]  = { &initArg0_2,
-                                               &initArg1_2};
+static const iocshArg initArg2_2 =
+{ "Old value", iocshArgInt };
 
-static const iocshFuncDef    initFuncDef_2 = { "ecmcDAQAddItem", 2, initArgs_2};
+static const iocshArg *const initArgs_2[]  = { &initArg0_2,
+                                               &initArg1_2,
+                                               &initArg2_2};
+
+static const iocshFuncDef    initFuncDef_2 = { "ecmcDAQAddItem", 3, initArgs_2};
 static void initCallFunc_2(const iocshArgBuf *args) {
-  ecmcAddDAQItem(args[0].sval,args[1].ival);
+  ecmcAddDAQItem(args[0].sval, args[1].ival, args[2].ival);
 }
 
 
