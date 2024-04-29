@@ -1,0 +1,4 @@
+record(ai,"$(P)DAQ-${Name}-CH${CH}-Type") {
+    field(DESC, "Channel Type")
+    field(VAL,  "${TYPE=0}")
+}
