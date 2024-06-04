@@ -7,6 +7,7 @@ record(waveform,"$(P)DAQ-${Name}-DataAct"){
   field(FTVL,     "DOUBLE")
   field(NELM,     "${NELM}")
   field(SCAN,     "I/O Intr")
+  field(FLNK,     "${FLNK=''}")
   field(TSE,      "0")
 }
 
