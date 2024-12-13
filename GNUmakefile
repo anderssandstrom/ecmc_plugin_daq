@@ -2,6 +2,9 @@ include /ioc/tools/driver.makefile
 
 MODULE = ecmc_plugin_daq
 
+# "Transfer" module name to plugin
+USR_CFLAGS +=-DECMC_PLUGIN_MODULE_NAME=${MODULE}
+
 BUILDCLASSES = Linux
 ARCH_FILTER = deb10%
 
@@ -16,7 +19,7 @@ OPT_CXXFLAGS_YES = -O3
 
 # dependencies
 ECmasterECMC_VERSION = v1.1.0
-ecmc_VERSION = 9.5.0
+ecmc_VERSION = sandst_a
 
 BASE_DIR = .
 SRC_DIR = $(BASE_DIR)/src
