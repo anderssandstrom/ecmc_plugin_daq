@@ -17,5 +17,5 @@ record(bo,"$(P)DAQ-${Name}-EnaCmd"){
   field(OUT,  "@asyn(${PORT},$(ADDR=0),$(TIMEOUT=1000))plugin.daq.${Name}.enable")
   field(ZNAM, "FALSE")
   field(ONAM, "TRUE")
-  field(VAL,  "0")
+  field(VAL,  "1")
 }

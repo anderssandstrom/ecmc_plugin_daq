@@ -12,6 +12,7 @@
 #ifndef ECMC_DAQ_DATA_ARRAY_H_
 #define ECMC_DAQ_DATA_ARRAY_H_
 
+#include <atomic>
 #include <stdexcept>
 #include <vector>
 #include <string>
@@ -30,6 +31,7 @@ class ecmcDAQDataArray : public asynPortDriver {
   void        addChannel(int type);
   void        addDataItemToChannel(const char* name, int format, int oldData); // Always add to last added channel
   void        setEnable(int enable);
+  asynStatus  writeInt32(asynUser *user, epicsInt32 value) override;
   size_t      getArraySize();
   int         validate();
   std::string getName();
@@ -50,7 +52,7 @@ private:
   // Asyn
   int     asynEnableId_;       // Enable/disable
   int     asynRawDataId_;      // Raw data buffer
-  int     enablePlugin_;       // Enable
+  std::atomic<int> enablePlugin_; // Non-RT command, RT consumer
   ecmcEc *master_; 
 };
 

@@ -45,7 +45,7 @@ ecmcDAQDataArray::ecmcDAQDataArray(const char* name, const char* portName)
   firstDataElementIndex_ = 0;
   asynEnableId_          = 1;
   asynRawDataId_         = -1;
-  enablePlugin_          = -1;
+  enablePlugin_.store(1, std::memory_order_relaxed);
   dataSourcesLinked_     = 0;
   name_ = name;
   master_ = (ecmcEc*)getEcMaster();
@@ -151,11 +151,24 @@ void ecmcDAQDataArray::buildArrayHeader(){
 }
 
 void ecmcDAQDataArray::setEnable(int enable) {
-  enablePlugin_ = enable;
+  enablePlugin_.store(enable != 0, std::memory_order_relaxed);
+}
+
+asynStatus ecmcDAQDataArray::writeInt32(asynUser *user, epicsInt32 value) {
+  if (user->reason != asynEnableId_) {
+    return asynPortDriver::writeInt32(user, value);
+  }
+  const epicsInt32 enabled = value != 0;
+  const asynStatus status = setIntegerParam(asynEnableId_, enabled);
+  if (status != asynSuccess) {
+    return status;
+  }
+  setEnable(enabled);
+  return callParamCallbacks();
 }
 
 void ecmcDAQDataArray::execute() {
-  if(!enablePlugin_) {
+  if(!enablePlugin_.load(std::memory_order_relaxed)) {
     return;
   }
 
@@ -177,9 +190,7 @@ void ecmcDAQDataArray::execute() {
 
 void ecmcDAQDataArray::updateAsyn() {
   doCallbacksFloat64Array(buffer_, totalElementCount_, asynRawDataId_,0);
-  setIntegerParam(asynEnableId_, enablePlugin_);
-  // Update integers
-  callParamCallbacks();
+  // Enable parameter publication belongs to the command path, not RT.
 }
 
 void ecmcDAQDataArray::initAsyn() {
@@ -193,7 +204,7 @@ void ecmcDAQDataArray::initAsyn() {
   if( createParam(0, paramName.c_str(), asynParamInt32, &asynEnableId_) != asynSuccess ) {
     throw std::runtime_error("Failed create asyn parameter enable");
   }
-  setIntegerParam(asynEnableId_, enablePlugin_);
+  setIntegerParam(asynEnableId_, enablePlugin_.load(std::memory_order_relaxed));
 
   // Add data "plugin.daq.<name>.data"
   paramName =ECMC_PLUGIN_ASYN_PREFIX ".";
