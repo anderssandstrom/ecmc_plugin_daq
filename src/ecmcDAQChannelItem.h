@@ -264,7 +264,7 @@ public:
 
     case ECMC_EC_S64:
       int64Ptr_ = (int64_t *)&dataItemInfo_->data[dataIndexToReturn_ * bytesPerElement_];
-      time       = *uint64Ptr_;
+      time       = static_cast<uint64_t>(*int64Ptr_);
       data      = (double)*int64Ptr_;
       break;
 
