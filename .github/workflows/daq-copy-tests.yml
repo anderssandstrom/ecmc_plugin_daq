@@ -1,0 +1,13 @@
+name: DAQ copy equivalence
+on: [push, pull_request]
+jobs:
+  equivalence:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/run.sh
+        env:
+          CXX: ${{ matrix.compiler }}
