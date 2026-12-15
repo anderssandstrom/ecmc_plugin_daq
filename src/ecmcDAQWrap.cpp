@@ -20,6 +20,7 @@
 #include "ecmcDAQWrap.h"
 #include "ecmcDAQDataArray.h"
 #include "ecmcDAQDefs.h"
+#include "ecmcPluginClient.h"
 #include <epicsExport.h>
 #include <iocsh.h>
 #include "envDefs.h"
@@ -156,9 +157,13 @@ int validateDAQs() {
 
 int executeDAQs() {
   try {
+    if(arrays.empty()) return 0;
+    // Capture once per plugin invocation, before any array callbacks.
+    auto* master = static_cast<ecmcEc*>(getEcMaster());
+    const uint32_t timestamp = static_cast<uint32_t>(master->getTimeNs()/1000);
     for(std::vector<ecmcDAQDataArray*>::iterator pDAQArray = arrays.begin(); pDAQArray != arrays.end(); ++pDAQArray) {
       if(*pDAQArray) {
-        (*pDAQArray)->execute();
+        (*pDAQArray)->execute(timestamp);
       }
      }
   }

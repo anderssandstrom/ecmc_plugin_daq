@@ -131,3 +131,7 @@ The optional SIMSLIT regression suite in [ecmc_engineering](https://github.com/a
 Use a matching prebuilt image containing the tested plugin revision. Absolute RT timing and physical oversampling hardware behavior need separate validation.
 
 See [iocsh](iocsh/) for additional configuration examples.
+
+### Shared cycle timestamp
+
+The 32-bit microsecond header timestamp is sampled once at the start of each DAQ plugin invocation and reused for every enabled array in that invocation. The header layout, wraparound and synchronous RT waveform callbacks are unchanged. This is a plugin acquisition timestamp, not a hardware oversampling timestamp.

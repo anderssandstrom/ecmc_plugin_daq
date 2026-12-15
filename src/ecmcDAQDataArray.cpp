@@ -48,7 +48,6 @@ ecmcDAQDataArray::ecmcDAQDataArray(const char* name, const char* portName)
   enablePlugin_.store(1, std::memory_order_relaxed);
   dataSourcesLinked_     = 0;
   name_ = name;
-  master_ = (ecmcEc*)getEcMaster();
   printf("Created an array with name = %s, asynPortName = %s\n",name, portName);
 
 }
@@ -167,13 +166,13 @@ asynStatus ecmcDAQDataArray::writeInt32(asynUser *user, epicsInt32 value) {
   return callParamCallbacks();
 }
 
-void ecmcDAQDataArray::execute() {
+void ecmcDAQDataArray::execute(uint32_t timestamp) {
   if(!enablePlugin_.load(std::memory_order_relaxed)) {
     return;
   }
 
-  //convert to micro secs 32bit and double
-  buffer_[1] =(double)((master_->getTimeNs()/1000)& 0xFFFFFFFF);
+  // All arrays in this plugin invocation share the same timestamp.
+  buffer_[1] = static_cast<double>(timestamp);
 
   double* dst = buffer_ + firstDataElementIndex_;
   for(auto* channel : dataChannels_) {

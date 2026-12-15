@@ -27,7 +27,7 @@ class ecmcDAQDataArray : public asynPortDriver {
   ecmcDAQDataArray(const char* name, const char* portName);
   ~ecmcDAQDataArray();
   void        connectToDataSources();
-  void        execute();
+  void        execute(uint32_t timestamp);
   void        addChannel(int type);
   void        addDataItemToChannel(const char* name, int format, int oldData); // Always add to last added channel
   void        setEnable(int enable);
@@ -53,7 +53,7 @@ private:
   int     asynEnableId_;       // Enable/disable
   int     asynRawDataId_;      // Raw data buffer
   std::atomic<int> enablePlugin_; // Non-RT command, RT consumer
-  ecmcEc *master_; 
+
 };
 
 #endif  /* ECMC_DAQ_DATA_ARRAY_H_ */
