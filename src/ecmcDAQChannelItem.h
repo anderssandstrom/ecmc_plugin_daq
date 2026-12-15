@@ -13,6 +13,8 @@
 #define ECMC_DAQ_CHANNEL_ITEM_H_
 
 #include <stdexcept>
+#include <cstring>
+#include <type_traits>
 #include <vector>
 #include <string>
 #include "string.h"
@@ -102,9 +104,83 @@ class ecmcDAQChannelItem {
        sampleTimeCompensation_ = 0;
        break;
     }
+    selectCopyFunction();
     printf("Connected to data item %s (elements %zu)\n",cstrName_,dataElementCount_);
   }
 
+  // Copy an entire item in configuration order. The conversion is selected
+  // once during startup; the legacy element reader is retained as fallback
+  // for non-raw formats, unusual layouts and unsupported types.
+  void copyTo(double* dst) {
+    (this->*copyFunction_)(dst);
+  }
+
+private:
+  using CopyFunction = void (ecmcDAQChannelItem::*)(double*);
+  CopyFunction copyFunction_ = &ecmcDAQChannelItem::copyLegacy;
+
+  void copyLegacy(double* dst) {
+    resetIndex(1);
+    for(size_t i = 0; i < dataElementCount_; ++i)
+      dst[i] = getData();
+  }
+
+  template<typename T, unsigned Mask = 0>
+  void copyRaw(double* dst) {
+    // Reload the live buffer pointer each cycle, as the legacy reader does.
+    const auto* src = dataItemInfo_->data;
+    if constexpr (std::is_same<T, double>::value && Mask == 0) {
+      std::memcpy(dst, src, dataElementCount_ * sizeof(double));
+    } else {
+      for(size_t i = 0; i < dataElementCount_; ++i) {
+        T value;
+        // Fixed-size memcpy permits unaligned PDO buffers and optimizes
+        // to a native load without violating strict aliasing.
+        std::memcpy(&value, src + i * sizeof(T), sizeof(T));
+        if constexpr (Mask != 0)
+          dst[i] = static_cast<double>(static_cast<unsigned>(value) & Mask);
+        else
+          dst[i] = static_cast<double>(value);
+      }
+    }
+    // Keep legacy cursor and previous-value state consistent.
+    if(dataElementCount_)
+      dataOld_ = dst[dataElementCount_ - 1];
+    dataIndexToReturn_ = dataElementCount_;
+  }
+
+  template<typename T, unsigned Mask = 0>
+  void selectRaw() {
+    if(bytesPerElement_ == sizeof(T))
+      copyFunction_ = &ecmcDAQChannelItem::copyRaw<T, Mask>;
+  }
+
+  void selectCopyFunction() {
+    copyFunction_ = &ecmcDAQChannelItem::copyLegacy;
+    // Preserve the established timestamp conversion and sample-shift
+    // semantics exactly, including rollover and state across disable.
+    if(format_ != ecmcDAQDataFormat::raw || sendOneCycleOldData_)
+      return;
+    switch(dataType_) {
+      case ECMC_EC_B1: selectRaw<uint8_t, 0x01>(); break;
+      case ECMC_EC_B2: selectRaw<uint8_t, 0x03>(); break;
+      case ECMC_EC_B3: selectRaw<uint8_t, 0x07>(); break;
+      case ECMC_EC_B4: selectRaw<uint8_t, 0x0f>(); break;
+      case ECMC_EC_U8: selectRaw<uint8_t>(); break;
+      case ECMC_EC_S8: selectRaw<int8_t>(); break;
+      case ECMC_EC_U16: selectRaw<uint16_t>(); break;
+      case ECMC_EC_S16: selectRaw<int16_t>(); break;
+      case ECMC_EC_U32: selectRaw<uint32_t>(); break;
+      case ECMC_EC_S32: selectRaw<int32_t>(); break;
+      case ECMC_EC_U64: selectRaw<uint64_t>(); break;
+      case ECMC_EC_S64: selectRaw<int64_t>(); break;
+      case ECMC_EC_F32: selectRaw<float>(); break;
+      case ECMC_EC_F64: selectRaw<double>(); break;
+      default: break;
+    }
+  }
+
+public:
   void resetIndex(int reset) {
     if(reset) {
       dataIndexToReturn_ = 0;

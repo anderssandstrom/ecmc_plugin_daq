@@ -104,6 +104,16 @@ Channel 100 contains values at indices 10 and 11; channel 200 contains values at
 
 The cycle timestamp wraps every 2^32 microseconds (approximately 71.6 minutes). For elapsed time, use unsigned modulo-2^32 subtraction. Compare embedded timestamps rather than EPICS record timestamps to match snapshots from different arrays.
 
+## RT acquisition optimization
+
+The RT optimization branch copies complete data items directly into the existing
+waveform buffer. Raw items with SEND_OLD=0 use a conversion selected at
+initialization; contiguous double items use a block copy. Timestamp formats,
+SEND_OLD and unusual source layouts retain the original element conversion.
+The waveform header, item ordering, timestamps, enable behavior and RT callback
+location/rate are unchanged. No additional thread, queue or RT allocation is
+introduced. Performance gains depend on payload composition and must be measured.
+
 ## Realtime and transport considerations
 
 Data is sampled in the ECMC realtime thread. The EPICS/asyn waveform delivery path is separate from the acquisition instant; Channel Access clients can miss or coalesce updates, particularly at high cycle rates. A monitor is not a guaranteed lossless recording of every cycle. Match arrays using their embedded cycle timestamps, not callback arrival times.

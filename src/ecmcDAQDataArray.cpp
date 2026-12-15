@@ -175,15 +175,10 @@ void ecmcDAQDataArray::execute() {
   //convert to micro secs 32bit and double
   buffer_[1] =(double)((master_->getTimeNs()/1000)& 0xFFFFFFFF);
 
-  int first = 1;
-  size_t index =  firstDataElementIndex_ ;
-  for(std::vector<ecmcDAQDataChannel*>::iterator pDataCh = dataChannels_.begin(); pDataCh != dataChannels_.end(); ++pDataCh) {
-    first = 1;
-    for(size_t i = 0 ; i < (*pDataCh)->getDataElementCount(); i++) {
-      buffer_[index]=(*pDataCh)->getData(first);
-      index++;
-      first = 0;
-    }
+  double* dst = buffer_ + firstDataElementIndex_;
+  for(auto* channel : dataChannels_) {
+    channel->copyTo(dst);
+    dst += channel->getDataElementCount();
   }
   updateAsyn();
 }

@@ -60,6 +60,15 @@ double ecmcDAQDataChannel::getType() {
   return type_;
 }
 
+void ecmcDAQDataChannel::copyTo(double* dst) {
+  for(auto* item : dataItems_) {
+    item->copyTo(dst);
+    dst += item->getDataElementCount();
+  }
+  returnedDataCounter_ = dataElementCount_;
+  currItemIndex_ = itemCounter_ ? itemCounter_ - 1 : 0;
+}
+
 double ecmcDAQDataChannel::getData(int first){
   if(first) {
     currItemIndex_ = 0;
