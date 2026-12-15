@@ -1,185 +1,123 @@
-ecmc_plugin_daq
-======
+# ecmc_plugin_daq
 
-A shared library with DAQ (data acquisition) functionalities loadable into ecmc:
+Data acquisition (DAQ) plugin for [ECMC](https://github.com/epics-modules/ecmc), configured through [ecmccfg](https://github.com/paulscherrerinstitute/ecmccfg).
 
-https://github.com/epics-modules/ecmc (or local ess fork https://github.com/icshwi/ecmc).
+The plugin collects registered ECMC data items, including motion values and EtherCAT scalars or oversampling arrays, in the same realtime cycle. It packages them as EPICS DOUBLE waveforms. Each waveform is a cycle snapshot, not a history of successive cycles. Hardware oversampling items can contain multiple samples within one snapshot.
 
-Configuration is made through ecmccfg:
+## Configuration
 
-https://github.com/paulscherrerinstitute/ecmccfg (ot local ess fork https://github.com/icshwi/ecmccfg)
+An Array contains one or more Channels; each Channel contains one or more DataItems. Configure the ECMC data sources before adding them to the plugin. Create and finalize each array in order before IOC startup completes.
 
-# Introduction
-The plugin can package ecmc data into arrays of double (collected in the same realtime loop). Data can be both ethercat data (also supports oversampling) or from other objects in ecmc, like motion. The advantage of this is that all data is sampled at the same time.
+Replace the example module version with the installed version, and adapt axis IDs and EtherCAT paths to the actual configuration.
 
-The structure of the data can be divided into 3 levels of objects:
-* Array
-* Channel
-* DataItem
-The Array is the top level object that represents the final array, the plugin supports multiple array objects. Each Array object can contain several Channels and each Channel can contain several DataItems.
+```iocsh
+require ecmc_plugin_daq <installed-version> "PLUGIN_ID=0"
 
-The first elements in the Array contains header data describing the contets of the array.
-![dataformat.png](doc/dataformat.png)
+# Array containing motion data
+epicsEnvSet(NAME,Motion)
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd "NAME=${NAME}"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd "NAME=${NAME},TYPE=100,DESC=Motion setpoints"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd "NAME=${NAME},PARAM=ax1.setpos"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd "NAME=${NAME},PARAM=ax2.setpos"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQFinalizeArray.cmd "NAME=${NAME}"
 
-To summarize:
-1. First element of array is always the channel count
-2. Second element is the ethercat time (micro seconds, 32bit)
-3. Each channel then have a 4 element header:
-
-    1. Type code (defined by user)
-    2. Data start position in array
-    3. Data element count in array
-    4. Spare for future use
-
-## Loading of DAQ plugin in ecmc: 
-
-The plugin should be loaded in ecmc by use of require, the parameter PLUGIN_ID needs to be defined:
-```
-require ecmc_plugin_daq sandst_a "PLUGIN_ID=0"
+# Independent array containing EtherCAT data
+epicsEnvSet(NAME,Hardware)
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd "NAME=${NAME}"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd "NAME=${NAME},TYPE=200"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd "NAME=${NAME},PARAM=ec0.s13.positionActual01"
+${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQFinalizeArray.cmd "NAME=${NAME}"
 ```
 
-## Defining the array:
+| Configuration script | Parameters |
+| --- | --- |
+| ecmcDAQAddArray.cmd | NAME: array name, also used for the asyn port and PV names |
+| ecmcDAQAddChannel.cmd | NAME: array name; TYPE: user-defined numeric channel identifier; DESC: optional description |
+| ecmcDAQAddDataItem.cmd | NAME: array name; PARAM: registered ECMC data-item name; FORMAT and SEND_OLD: optional |
+| ecmcDAQFinalizeArray.cmd | NAME: array name; DATA_FLNK: optional waveform forward link |
 
-Create an empty array object with ecmcDAQAddArray.cmd:
-```
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd,         "NAME=TestArray01"
-```
-This will an empty array object named "TestArray01"
+Channels are appended to the most recently created array; items are appended to its most recently created channel. Keep NAME consistent throughout each array configuration. Finalization connects the data sources and loads the waveform record with the calculated NELM.
 
-This "NAME" parameter is also used to define the asyn port name and the asyn parameter name for for accessing the waveform data.
+### Data-item options
 
-### Adding a channel in the array
+| FORMAT | Meaning |
+| --- | --- |
+| 0 (default) | Raw numeric value |
+| 1 | Integer nanoseconds converted to a 32-bit microsecond counter |
+| 2 | Same conversion minus one ECMC period; useful for aligning oversampling timestamps |
+| 3 | Integer nanoseconds minus one ECMC period |
 
-Add a channel to the last created array with ecmcDAQAddChannel.cmd. The parameter TYPE needs to be defined in the function call:
-* TYPE : User defined number for identification of the data channelm type. The type can for instance be used by a consumer of data to trigger different analysis for differet types.
+Time conversion is intended for integer timestamp sources. FORMAT=2 subtracts the period after masking to 32 bits, so consumers should account for rollover.
 
-Example:
-```
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=1234"
-```
+SEND_OLD=0 (default) uses fresh data. SEND_OLD=1 shifts the item stream by one element: for a scalar this means the preceding cycle, for an oversampling array it means a one-element shift.
 
-### Adding a data item the a channel
+## EPICS interface and acquisition control
 
-Add a channel to the last created array with ecmcDAQAddDataItem.cmd. The command takes three parameters:
-1. PARAM  : Parameter name to specify the data to read from ecmc, ec0.s1.analogInput01, ax1.poserr,...
-2. FORMAT : Optional formatting of data:
-```
-       0 = raw (default)             : Take raw value (do not apply special format)
-       1 = time_micro_s              : Time: Recalc 64bit nano seconds to 32 bit micro second counter
-       2 = time_micro_s_minus_period : Time: Recalc 64bit nano seconds to 32 bit micro second counter minus one ec-period.
-                                       Useful for oversampling slaves where normally the nextsync time is available.
-                                       The calculated time then would correspond to the first data in the array recived.
-       3 = time_ns_minus_period      : Time: Raw value minus one period.
-```
-3. SEND_OLD : Optional to send old data (for scalars from previosu cycle, for arrays just one element shift) 
+Assuming an IOC prefix of `MYIOC:`:
 
+| PV | Description |
+| --- | --- |
+| MYIOC:DAQ-Motion-DataAct | DOUBLE waveform, I/O Intr |
+| MYIOC:DAQ-Motion-EnaCmd | Binary acquisition command: 1 = enabled, 0 = disabled |
+| MYIOC:DAQ-Hardware-DataAct | Independent hardware waveform |
+| MYIOC:DAQ-Hardware-EnaCmd | Independent acquisition command |
 
-### Finalizing a array
-When the configurations for an array is finalized then the ecmcDAQFinalizeArray.cmd must be called.
-The command will read the total array size (header plus data) from the plugin and then load the database with the waveform record (with correct NELM). The command takes the array name as a parameter ("NAME").
+Asyn port: `ECMC.PLUGIN.DAQ.<NAME>`. Parameters: `plugin.daq.<NAME>.data` and `plugin.daq.<NAME>.enable`.
 
-The wawform record will be named:
-"${PREFIX}:DAQ-${NAME}-DataAct"
+Acquisition is enabled by default, preserving the previous effective startup behavior. Each array can be stopped or started independently while the IOC continues running:
 
-Example:
-```
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQFinalizeArray.cmd,     "NAME=TestArray01"
+```sh
+caput MYIOC:DAQ-Motion-EnaCmd 0
+caget MYIOC:DAQ-Motion-DataAct
+caput MYIOC:DAQ-Motion-EnaCmd 1
+camonitor MYIOC:DAQ-Motion-DataAct
 ```
 
-## Example:
+Disabling stops collection and waveform callbacks for that array; the last published frame remains available. Already queued callbacks may arrive briefly after the disable command. Re-enabling resumes new snapshots. Other arrays and motion control are unaffected.
 
-The below example configures 2 array objects:
-1. Array "Testing1" containg 3 channels with a few data items (also arrays from oversampling slaves)
-2. Array "Testing2" containg 2 channels with a few data items
+The feature branch connects the asyn integer write to the actual acquisition state using an atomic flag. The realtime path checks this flag without adding a mutex and no longer republishes the enable parameter every cycle.
 
-```
-##############################################################################
-## Load daq plugin
-#
-require ecmc_plugin_daq sandst_a "PLUGIN_ID=0"
+## Waveform format
 
-epicsEnvSet(NAME,Testing1)
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd,        "NAME=${NAME}"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=1234"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.ONE,FORMAT=2"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=4321"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.ONE,FORMAT=2"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=3702"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s9.mm.analogInputArray01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s9.mm.analogInputArray02"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQFinalizeArray.cmd    "NAME=${NAME}"
+![Data format](doc/dataformat.png)
 
-epicsEnvSet(NAME,Testing2)
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddArray.cmd,        "NAME=${NAME}"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=1234"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.ONE,FORMAT=2"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddChannel.cmd,      "TYPE=4321"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.ONE,FORMAT=2"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ec0.s13.positionActual01"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQAddDataItem.cmd,     "PARAM=ax1.setpos"
-${SCRIPTEXEC} ${ecmc_plugin_daq_DIR}ecmcDAQFinalizeArray.cmd    "NAME=${NAME}"
+All fields and payload values are stored as doubles. For N channels:
 
+| Zero-based index | Meaning |
+| --- | --- |
+| 0 | Number of channels (N) |
+| 1 | EtherCAT cycle time in microseconds, unsigned 32-bit counter |
+| 2 + 4i | Channel type code (user-defined) |
+| 3 + 4i | Zero-based payload start index |
+| 4 + 4i | Number of payload elements |
+| 5 + 4i | Reserved, currently -1 |
+
+Here i ranges from 0 to N-1. Payload starts at index 2 + 4N. Items are concatenated in configuration order. Total waveform length is 2 + 4N plus the sum of the payload element counts.
+
+For example, a two-channel snapshot with two scalar items in each channel:
+
+```text
+2 123456 100 10 2 -1 200 12 2 -1 1.25 2.50 1200 2400
 ```
 
-Records:
-```
-c6025a> dbgrep *DAQ*
-c6025a:DAQ-Testing1-Enable
-c6025a:DAQ-Testing2-Enable
-c6025a:DAQ-Testing1-DataAct
-c6025a:DAQ-Testing2-DataAct
+Channel 100 contains values at indices 10 and 11; channel 200 contains values at indices 12 and 13.
+
+The cycle timestamp wraps every 2^32 microseconds (approximately 71.6 minutes). For elapsed time, use unsigned modulo-2^32 subtraction. Compare embedded timestamps rather than EPICS record timestamps to match snapshots from different arrays.
+
+## Realtime and transport considerations
+
+Data is sampled in the ECMC realtime thread. The EPICS/asyn waveform delivery path is separate from the acquisition instant; Channel Access clients can miss or coalesce updates, particularly at high cycle rates. A monitor is not a guaranteed lossless recording of every cycle. Match arrays using their embedded cycle timestamps, not callback arrival times.
+
+The waveform record has an asyn FIFO configured for 1000 entries. This does not guarantee end-to-end lossless delivery. Large oversampling payloads and multiple active arrays increase processing and transport load; verify RT execution time and client throughput on the target IOC.
+
+## Integration testing
+
+The optional SIMSLIT regression suite in [ecmc_engineering](https://github.com/anderssandstrom/ecmc_engineering) covers waveform headers and data values, independent enable/disable, physical and virtual axis motion, and matching embedded cycle timestamps in open- and closed-loop simulation. The combined 24-test Safety/DAQ suite passed on the feature-branch integration setup.
+
+```sh
+./run_slit_tests.py --prebuilt --image ecmc-dev:local-plugins --daq --case daq --loop both
 ```
 
-Array data "Testing1":
-```
-caget -t c6025a:DAQ-Testing1-DataAct
-14:22:04.745986 c6025a:DAQ-Testing1-Data-Act 3 2134284536 1234 14 6 -1 4321 20 5 -1 3702 25 200 -1 4293967 0 0 0 0 0 4293967 0 0 0 0 -5 -8 -7 -5 -5 -5 -7 -5 -7 -5 -7 -7 -5 -7 -7 -3 -5 -5 -9 -4 -5 -5 -9 -5 -8 -8 -7 -7 -7 -8 -5 -4 -8 -8 -7 -5 -7 -4 -5 -9 -8 -8 -11 -7 -4 -5 -8 -8 -8 -9 -5 -7 -4 -4 -5 -9 -7 -4 -10 -7 -7 -8 -8 -5 -5 -7 -8 -8 -5 -5 -8 -7 -7 -7 -8 -8 -7 -4 -7 -8 -8 -7 -8 -7 -5 -9 -8 -7 -8 -9 -9 -5 -7 -7 -8 -5 -9 -8 -9 -5 -5 -3 -5 -4 -6 -4 -6 -5 -5 -5 -6 -6 -4 -5 -4 -6 -6 -6 -5 -6 -4 -4 -5 -6 -7 -7 -6 -4 -7 -4 -6 -6 -8 -6 -5 -4 -4 -5 -4 -6 -6 -6 -6 -5 -4 -6 -3 -4 -7 -9 -6 -4 -3 -4 -6 -6 -5 -5 -7 -5 -5 -4 -6 -5 -3 -6 -6 -6 -5 -4 -4 -5 -3 -4 -5 -5 -6 -5 -5 -6 -6 -5 -4 -7 -3 -6 -6 -5 -6 -6 -5 -5 -3 -4 -6 -6 -5 -7 -6 -5 
+Use a matching prebuilt image containing the tested plugin revision. Absolute RT timing and physical oversampling hardware behavior need separate validation.
 
-In this case the header is "3 2134284536 1234 14 6 -1 4321 20 5 -1 3702 25 200 -1":
-0.  Channel count                          : 3
-1.  EtherCAT dc time in micro seconds      : 2134284536
-2.  Type of first channel                  : 1234
-3.  Data starts at element                 : 14
-4.  Data element count                     : 6
-5.  Spare                                  : -1
-6.  Type of second channel                 : 4321
-7.  Data starts at element                 : 20
-8.  Data element count                     : 5
-9.  Spare                                  : -1
-10. Type of third channel                  : 3702
-11. Data starts at element                 : 25
-12. Data element count                     : 200  (two oversampling arrays of size 100)
-13. Spare                                  : -1
-14. First data element of first ch. "1234" : 4293967
-15. Second data element of first ch.       : 0
-...
-...
-25. Data start element for third ch.       : -5
-...
-...
-```
-
-Array data "Testing2":
-```
-caget -t c6025a:DAQ-Testing2-DataAct
-14:21:22.652988 c6025a:DAQ-Testing2-Data-Act 2 2092191543 1234 10 6 -1 4321 16 5 -1 4293967 0 0 0 0 0 4293967 0 0 0 0 
-```
-
-# Some data
-```
-camon -t c6025a:DAQ-ToEdwin-DataAct
-
-16:54:32.812939 c6025a:DAQ-ToEdwin-DataAct 6 4194379137 1 26 1 -1 2 27 1 -1 3 28 1 -1 1100 29 102 -1 4 131 2 -1 1050 133 52 -1 0 0 0 4194377117 4194378117 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4194376067 4194377067 -316 -285 -499 -578 -400 -414 -313 -390 -365 -408 -545 -448 -188 -482 -445 -364 -398 -261 -310 -450 -229 -227 -563 -319 -335 -326 -490 -240 -307 -513 -448 -435 -582 -394 -298 -242 -539 -449 -492 -443 -377 -143 -299 -484 -515 -370 -422 -636 -547 -288 
-16:54:32.813945 c6025a:DAQ-ToEdwin-DataAct 6 4194380144 1 26 1 -1 2 27 1 -1 3 28 1 -1 1100 29 102 -1 4 131 2 -1 1050 133 52 -1 0 0 0 4194378117 4194379117 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4194377067 4194378067 -344 -364 -685 -532 -328 -527 -483 -386 -346 -528 -340 -437 -323 -453 -382 -525 -629 -475 -466 -577 -516 -550 -451 -326 -273 -308 -535 -269 -413 -465 -297 -340 -480 -443 -280 -469 -523 -555 -630 -412 -350 -411 -591 -548 -580 -466 -238 -265 -321 -394 
-16:54:32.814938 c6025a:DAQ-ToEdwin-DataAct 6 4194381137 1 26 1 -1 2 27 1 -1 3 28 1 -1 1100 29 102 -1 4 131 2 -1 1050 133 52 -1 0 0 0 4194379117 4194380117 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4194378067 4194379067 -417 -219 -286 -338 -338 -270 -214 -409 -481 -423 -488 -565 -359 -544 -423 -190 -236 -487 -633 -488 -468 -336 -556 -505 -232 -257 -463 -464 -382 -480 -215 -420 -548 -467 -335 -330 -406 -337 -278 -361 -511 -509 -588 -376 -315 -399 -448 -512 -602 -778 
-16:54:32.815937 c6025a:DAQ-ToEdwin-DataAct 6 4194382136 1 26 1 -1 2 27 1 -1 3 28 1 -1 1100 29 102 -1 4 131 2 -1 1050 133 52 -1 0 0 0 4194380117 4194381117 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4194379067 4194380067 -586 -383 -404 -641 -533 -296 -208 -416 -525 -314 -379 -362 -468 -491 -483 -503 -471 -513 -462 -482 -690 -483 -368 -294 -400 -452 -452 -456 -246 -371 -353 -395 -330 -554 -317 -204 -375 -361 -545 -580 -396 -493 -415 -349 -484 -252 -311 -573 -432 -289 
-16:54:32.816939 c6025a:DAQ-ToEdwin-DataAct 6 4194383137 1 26 1 -1 2 27 1 -1 3 28 1 -1 1100 29 102 -1 4 131 2 -1 1050 133 52 -1 0 0 0 4194381117 4194382117 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4194380067 4194381067 -358 -237 -197 -450 -430 -279 -448 -518 -490 -213 -202 -248 -300 -418 -344 -595 -658 -525 -302 -262 -353 -328 -401 -360 -478 -460 -364 -549 -522 -342 -410 -472 -444 -459 -338 -321 -344 -313 -423 -445 -427 -560 -470 -298 -341 -190 -339 -374 -536 -494 
-```
+See [iocsh](iocsh/) for additional configuration examples.
